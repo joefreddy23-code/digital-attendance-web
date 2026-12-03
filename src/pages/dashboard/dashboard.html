@@ -127,7 +127,7 @@
     <div class="overview-modal__header">
       <div class="overview-modal__header-top">
         <h2 id="overview-modal-title" class="overview-modal__title">
-          {{ isMissedCheckInTab ? 'Absent / Missed Check-In' : 'Missed Check-out' }} · supervisor notes
+          {{ isMissedCheckInTab ? 'Absent / Missed Check-In' : 'Missed Check-out' }}
         </h2>
         <button
           type="button"
@@ -190,6 +190,7 @@
           @if (isMissedCheckInTab) {
             <div class="overview-modal__actions">
               <button type="button" class="overview-modal__address" (click)="onAddress(item)">Address</button>
+              @if (canTakeAction) {
               <button
                 type="button"
                 class="overview-modal__approve"
@@ -198,9 +199,11 @@
               >
                 {{ approvingExceptionId === item.exceptionId ? 'Marking…' : 'Mark as read' }}
               </button>
+              }
             </div>
           } @else {
           <div class="overview-modal__actions">
+            @if (canTakeAction) {
             <div class="overview-modal__time">
               <span class="overview-modal__time-label">Check-out time</span>
               <button
@@ -215,7 +218,9 @@
                 <i class="fa-regular fa-clock" aria-hidden="true"></i>
               </button>
             </div>
+            }
             <button type="button" class="overview-modal__address" (click)="onAddress(item)">Address</button>
+            @if (canTakeAction) {
             <button
               type="button"
               class="overview-modal__approve"
@@ -224,6 +229,7 @@
             >
               {{ approvingExceptionId === item.exceptionId ? 'Approving…' : 'Approve' }}
             </button>
+            }
           </div>
           }
           @if (!isMissedCheckInTab && openTimeFor === item.exceptionId) {

@@ -1,4 +1,4 @@
-import {
+﻿import {
   DayCell,
   MonthlyAttendanceRow,
 } from '../interface/reports-response.interface';
@@ -77,6 +77,7 @@ ${body}
       </tbody>
     </table>
   </section>
+  <script>${ROTATE_SCRIPT}</script>
 </body>
 </html>`;
 }
@@ -138,7 +139,7 @@ function buildEmployeeRows(row: MonthlyAttendanceRow): string {
           ${locationCells}
         </tr>
         <tr>
-          <td class="aps-rowlabel">Sig.</td>
+          <td class="aps-rowlabel">Sig.<button type="button" class="aps-rotate-btn aps-no-print" title="Rotate this row's signatures 90°" onclick="apsRotateRow(this)">&#8635;</button></td>
           ${sigCells}
         </tr>`;
 }
@@ -272,6 +273,29 @@ function escapeAttr(value: string): string {
   return escapeHtml(value).replace(/"/g, '&quot;');
 }
 
+// ── Rotation script ──────────────────────────────────────────────────────────
+
+/** Rotates every signature image in the clicked row by 90° per click. */
+const ROTATE_SCRIPT = `
+  function apsRotateRow(btn) {
+    var tr = btn.closest("tr");
+    var rot = ((Number(tr.getAttribute("data-rot")) || 0) + 90) % 360;
+    tr.setAttribute("data-rot", String(rot));
+    var imgs = tr.querySelectorAll(".aps-sig-img");
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      var scale = 1;
+      if (rot === 90 || rot === 270) {
+        var w = img.offsetWidth || 1;
+        var h = img.offsetHeight || 1;
+        scale = Math.min(1, 38 / w);
+        scale = Math.min(scale, (img.parentElement.clientWidth || w) / h);
+      }
+      img.style.transform = rot ? "rotate(" + rot + "deg) scale(" + scale + ")" : "";
+    }
+  }
+`;
+
 // ── Print stylesheet ─────────────────────────────────────────────────────────
 
 const PRINT_CSS = `
@@ -391,10 +415,27 @@ const PRINT_CSS = `
     print-color-adjust: exact;
   }
 
+  .aps-rotate-btn {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 0 0 3px;
+    padding: 0 3px;
+    border: 1px solid #888;
+    border-radius: 3px;
+    background: #fff;
+    font-size: 11px;
+    line-height: 14px;
+    cursor: pointer;
+  }
+  .aps-sig-cell { overflow: hidden; }
+
   @media print {
+    .aps-no-print { display: none !important; }
     body { background: #fff; padding: 0; }
     .aps-toolbar { display: none; }
     .aps-sheet { margin: 0; padding: 0; }
     @page { size: landscape; margin: 10mm; }
   }
 `;
+
+

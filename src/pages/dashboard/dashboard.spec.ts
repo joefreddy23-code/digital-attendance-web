@@ -162,7 +162,7 @@ describe('Dashboard', () => {
 
     expect(fixture.debugElement.query(By.css('.overview-modal'))).not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain(
-      'Missed check-outs · supervisor notes',
+      'Missed check-outs',
     );
     const modalText = fixture.nativeElement.textContent as string;
     expect(modalText).toContain('Left early because of personal reasons,');

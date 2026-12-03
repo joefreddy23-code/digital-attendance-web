@@ -49,8 +49,13 @@ export class Dashboard implements OnInit {
     return this.auth.getUser()?.empRoleId ?? null;
   }
 
+  /** HR admin (role 1) sees Needs review read-only; Account manager (role 2) can act. */
+  get canTakeAction(): boolean {
+    return this.empRoleId !== 1;
+  }
+
   get showNeedsReview(): boolean {
-    return this.empRoleId === 2;
+    return this.empRoleId === 1 || this.empRoleId === 2;
   }
 
   /** Notes for the active tab: missedCheckIn === 1 vs. missedCheckIn === 0. */
