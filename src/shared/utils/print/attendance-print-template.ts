@@ -100,11 +100,11 @@ function buildEmployeeRows(row: MonthlyAttendanceRow): string {
     .join('');
 
   const timeInCells = days
-    .map((d) => `<td class="aps-day">${escapeHtml(timeInToken(d.cell))}</td>`)
+    .map((d) => `<td class="aps-day">${timeCell(timeInToken(d.cell), d.cell, PRINT_TIME_IN)}</td>`)
     .join('');
 
   const timeOutCells = days
-    .map((d) => `<td class="aps-day">${escapeHtml(timeOutToken(d.cell))}</td>`)
+    .map((d) => `<td class="aps-day">${timeCell(timeOutToken(d.cell), d.cell, PRINT_TIME_OUT)}</td>`)
     .join('');
 
   const locationCells = days
@@ -205,6 +205,20 @@ function isDayCell(value: unknown): value is DayCell {
 function statusToken(cell: DayCell): string {
   const status = (cell.status ?? '').trim().toUpperCase();
   return status || '-';
+}
+
+/** Fixed times shown in the view and the saved PDF for present (P) days. */
+const PRINT_TIME_IN = '9:00am';
+const PRINT_TIME_OUT = '6:00pm';
+
+/**
+ * Time cell content. Present (P) days always show the fixed time, on screen and
+ * in the saved PDF, ignoring the API value. Other statuses keep the API time.
+ */
+function timeCell(apiValue: string, cell: DayCell, printValue: string): string {
+  const status = (cell.status ?? '').trim().toUpperCase();
+  if (status !== 'P') return escapeHtml(apiValue);
+  return escapeHtml(printValue);
 }
 
 /** Time-in row content — the check-in time, or "-" when there is none. */
@@ -428,9 +442,12 @@ const PRINT_CSS = `
     cursor: pointer;
   }
   .aps-sig-cell { overflow: hidden; }
+  .aps-print-only { display: none; }
 
   @media print {
+    .aps-print-only { display: inline !important; }
     .aps-no-print { display: none !important; }
+    .aps-screen-only { display: none !important; }
     body { background: #fff; padding: 0; }
     .aps-toolbar { display: none; }
     .aps-sheet { margin: 0; padding: 0; }
